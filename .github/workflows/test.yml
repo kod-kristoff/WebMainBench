@@ -2,9 +2,18 @@ name: Tests
 
 on:
   push:
-    branches: [ main, dev ]
+    branches:
+      - main
+      - main-downstream
+      - dev
   pull_request:
-    branches: [ main, dev ]
+    branches:
+      - main
+      - main-downstream
+      - dev
+
+env:
+  UV_VERSION: 0.10.10
 
 jobs:
   test:
@@ -16,50 +25,43 @@ jobs:
 
     steps:
     - uses: actions/checkout@v4
-    
+
     - name: Set up Python ${{ matrix.python-version }}
       uses: actions/setup-python@v4
       with:
         python-version: ${{ matrix.python-version }}
-        
-    - name: Cache pip dependencies
-      uses: actions/cache@v3
+
+    - name: Set up uv
+      uses: astral-sh/setup-uv@5a095e7a2014a4212f075830d4f7277575a9d098 # 7.3.1
       with:
-        path: ~/.cache/pip
-        key: ${{ runner.os }}-pip-${{ matrix.python-version }}-${{ hashFiles('setup.py') }}
-        restore-keys: |
-          ${{ runner.os }}-pip-${{ matrix.python-version }}-
-          ${{ runner.os }}-pip-
-    
+        version: ${{ env.UV_VERSION }}
+        enable-cache: true
+
     - name: Install dependencies
-      run: |
-        python -m pip install --upgrade pip
-        pip install -e .
-        pip install --ignore-requires-python -r requirements.txt
-        pip install pytest pytest-cov pytest-xdist coverage
-        
+      run: uv sync --all-extras --dev
+
     - name: Install optional dependencies (ignore failures)
       run: |
         # 尝试安装可选依赖，失败时继续
-        pip install requests || echo "requests installation failed, continuing..."
+        uv pip install requests || echo "requests installation failed, continuing..."
         # llm_web_kit 可能不可用，所以允许失败
-        pip install llm_web_kit || echo "llm_web_kit not available, tests will skip related functionality"
+        uv pip install llm_web_kit || echo "llm_web_kit not available, tests will skip related functionality"
       continue-on-error: true
-        
+
     - name: Create test directories
       run: |
         mkdir -p data results
-        
+
     - name: Run tests
       run: |
         # 运行测试，生成覆盖率报告
-        python -m pytest tests/ -v --cov=webmainbench --cov-report=xml --cov-report=term-missing
-        
+        uv run python -m pytest tests/ -v --cov=webmainbench --cov-report=xml --cov-report=term-missing
+
     - name: Test basic usage example
       run: |
         # 测试基本使用示例是否能正常运行
-        python examples/basic_usage.py
-        
+        uv run python examples/basic_usage.py
+
     # - name: Upload coverage to Codecov
     #   uses: codecov/codecov-action@v3
     #   with:
@@ -72,28 +74,28 @@ jobs:
   #   runs-on: ubuntu-latest
   #   steps:
   #   - uses: actions/checkout@v4
-    
+
   #   - name: Set up Python 3.10
   #     uses: actions/setup-python@v4
   #     with:
   #       python-version: '3.10'
-        
+
   #   - name: Install lint dependencies
   #     run: |
   #       python -m pip install --upgrade pip
   #       pip install flake8 black isort mypy
   #       pip install -e .
-        
+
   #   - name: Run flake8
   #     run: |
   #       # 检查代码风格，忽略一些常见的问题
   #       flake8 webmainbench/ --count --select=E9,F63,F7,F82 --show-source --statistics
   #       flake8 webmainbench/ --count --exit-zero --max-complexity=10 --max-line-length=88 --statistics
-        
+
   #   - name: Check import sorting
   #     run: |
   #       isort --check-only --diff webmainbench/
-        
+
   #   - name: Check code formatting
   #     run: |
   #       black --check --diff webmainbench/
@@ -102,17 +104,17 @@ jobs:
   #   runs-on: ubuntu-latest
   #   steps:
   #   - uses: actions/checkout@v4
-    
+
   #   - name: Set up Python 3.10
   #     uses: actions/setup-python@v4
   #     with:
   #       python-version: '3.10'
-        
+
   #   - name: Install doc dependencies
   #     run: |
   #       python -m pip install --upgrade pip
   #       pip install -e .
-        
+
   #   - name: Check README and documentation
   #     run: |
   #       # 验证README中的示例代码是否有效
@@ -123,7 +125,7 @@ jobs:
   #       from webmainbench.extractors import ExtractorFactory
   #       print('✅ 所有主要模块导入成功')
   #       "
-        
+
   #   - name: Validate examples
   #     run: |
   #       # 检查examples目录下的所有Python文件语法
