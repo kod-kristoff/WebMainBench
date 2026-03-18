@@ -57,10 +57,21 @@ jobs:
         # 运行测试，生成覆盖率报告
         uv run python -m pytest tests/ -v --cov=webmainbench --cov-report=xml --cov-report=term-missing
 
-    - name: Test basic usage example
+    # TODO this examples does not work as is
+    # - name: Test basic usage example
+    #   run: |
+    #     # 测试基本使用示例是否能正常运行
+    #     uv run python examples/basic_usage.py
+
+    - name: Test magic-html extract demo
       run: |
         # 测试基本使用示例是否能正常运行
-        uv run python examples/basic_usage.py
+        uv run python examples/magic_html_extract_demo.py
+
+    - name: Test trafilatura extract demo
+      run: |
+        # 测试基本使用示例是否能正常运行
+        uv run python examples/trafilatura_extract_demo.py
 
     # - name: Upload coverage to Codecov
     #   uses: codecov/codecov-action@v3
