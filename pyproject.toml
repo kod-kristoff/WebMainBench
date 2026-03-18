@@ -4,12 +4,12 @@ version = "0.1.0"
 description = "A comprehensive benchmark for web main content extraction"
 readme = "README.md"
 requires-python = ">=3.10,<3.14"
+license = "MIT"
 authors = [{ name = "WebMainBench Team", email = "webmainbench@example.com" }]
 classifiers = [
   "Development Status :: 3 - Alpha",
   "Intended Audience :: Developers",
   "Intended Audience :: Science/Research",
-  "License :: OSI Approved :: MIT License",
   "Operating System :: OS Independent",
   "Programming Language :: Python :: 3",
   "Programming Language :: Python :: 3.10",
@@ -57,12 +57,20 @@ unstructured = [
   "unstructured>=0.10.0",
 ]
 
+[dependency-groups]
+dev = [
+  "pytest>=9.0.2",
+  "pytest-cov>=7.0.0",
+  "pytest-xdist>=3.8.0",
+]
+
+[build-system]
+requires = ["uv_build>=0.10.11,<0.11.0"]
+build-backend = "uv_build"
+
 [tool.uv.sources]
 magic-html = { git = "https://github.com/kod-kristoff/magic-html" }
 
-[dependency-groups]
-dev = [
-    "pytest>=9.0.2",
-    "pytest-cov>=7.0.0",
-    "pytest-xdist>=3.8.0",
-]
+[tool.uv.build-backend]
+module-name = "webmainbench"
+module-root = ""
